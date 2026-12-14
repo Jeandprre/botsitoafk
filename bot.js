@@ -1,69 +1,32 @@
-const mineflayer = require('mineflayer');
+import time
+import botmine
 
-function createBot() {
-    const bot = mineflayer.createBot({
-        host: 'migajerismosupremoioio.mcsh.gg', // <--- REEMPLAZA ESTO POR LA IP DE TU SERVER
-        port: 25565,                // Puerto predeterminado de Minecraft
-        username: 'paraquenoseapague',    // Nombre genérico del bot/NPC dentro del juego
-        version: 26.1.2              // Autodetecta la versión exacta del servidor (1.8 a 1.21+)
-    });
+HOST = "migajerismosupremoioio.mcsh.gg"
+PORT = 25565
+NICK = "paraquenoseapague"
+VERSION = "26.1.2"
 
-    bot.on('spawn', () => {
-        console.log(`[NPC] El bot ha aparecido correctamente en el mapa.`);
-        // Si tu servidor No-Premium requiere contraseña, descomenta la línea de abajo:
-        // setTimeout(() => bot.chat('/login erickJKN'), 4000);
-    });
+def crear_bot():
+    bot = botmine.Bot(HOST, PORT, nickname=NICK, version=VERSION)
+    bot.reconnect(True)  # reconexión automática
 
-    bot.on('login', () => {
-        console.log(`[NPC] Conexión establecida con el servidor de Minecraft.`);
-    });
+    bot.on("join", lambda player: print("[NPC] join:", player))
+    bot.on("leave", lambda player: print("[NPC] leave:", player))
+    bot.on("kicked", lambda reason: print("[NPC] Kick:", reason))
+    bot.on("death", lambda message: print("[NPC] Murió:", message))
+    bot.on("respawn", lambda: print("[NPC] Respawn"))
+    return bot
 
-    // Rutina automatizada del NPC: Buscar cofre, interactuar, cerrar y saltar (Cada 45 segundos)
-    setInterval(async () => {
-        if (!bot || !bot.entity) return;
+while True:
+    try:
+        bot = crear_bot()
+        print("[NPC] Conectado, arrancando rutina anti-AFK")
 
-        try {
-            // 1. Localizar el bloque de cofre en un radio de 5 bloques
-            const chestBlock = bot.findBlock({
-                matching: bot.registry.blocksByName.chest.id,
-                maxDistance: 5
-            });
+        while True:
+            bot.jump()
+            print("[NPC] Salto anti-inactividad")
+            bot.wait(45)  # espera 45 segundos
 
-            if (chestBlock) {
-                console.log('[NPC] Interactuando con el contenedor cercano...');
-                
-                // 2. Abrir el contenedor (genera la animación y sonido físico en el servidor)
-                const chest = await bot.openChest(chestBlock);
-                console.log('[NPC] Contenedor abierto.');
-                
-                // Mantener la interfaz abierta durante 2 segundos simulando actividad de inventario
-                await new Promise(resolve => setTimeout(resolve, 2000));
-                
-                // 3. Cerrar la interfaz del contenedor
-                chest.close();
-                console.log('[NPC] Contenedor cerrado.');
-            } else {
-                console.log('[NPC] Aviso: No se detectó ningún contenedor válido cerca.');
-            }
-
-            // 4. Ejecutar acción de salto físico para evitar la inactividad (Anti-AFK)
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            bot.setControlState('jump', true);
-            setTimeout(() => bot.setControlState('jump', false), 500);
-            console.log('[NPC] Acción anti-inactividad completada con éxito.');
-
-        } catch (err) {
-            console.log(`[NPC] Error en el ciclo de ejecución: ${err.message}`);
-        }
-    }, 45000);
-
-    // Sistema de auto-reconexión segura tras expulsiones o reinicios del servidor
-    bot.on('end', (reason) => {
-        console.log(`[NPC] Conexión finalizada por: ${reason}. Reintentando en 25 segundos...`);
-        setTimeout(createBot, 25000);
-    });
-
-    bot.on('error', (err) => console.log(`[NPC] Error crítico de red detectado: ${err}`));
-}
-
-createBot();
+    except Exception as e:
+        print(f"[NPC] Error: {e}. Reintentando en 25 segundos...")
+        time.sleep(25)
