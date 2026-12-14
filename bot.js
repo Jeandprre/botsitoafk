@@ -3,8 +3,8 @@ const mineflayer = require('mineflayer');
 function createBot() {
     const bot = mineflayer.createBot({
         host: 'migajerismosupremoioio.mcsh.gg', // <--- REEMPLAZA ESTO POR LA IP DE TU SERVER
-        port: 10361,                // Puerto predeterminado de Minecraft
-        username: 'paraquenoseapague6',    // Nombre genérico del bot/NPC dentro del juego
+        port: 25565,                // Puerto predeterminado de Minecraft
+        username: 'paraquenoseapague',    // Nombre genérico del bot/NPC dentro del juego
         version: false              // Autodetecta la versión exacta del servidor (1.8 a 1.21+)
     });
 
